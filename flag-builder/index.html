@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flag Builder</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+
+  <header class="top">
+    <h1 class="top__title">Flag Builder</h1>
+    <!-- Filled from COLORS in data.js: one stripe per game colour -->
+    <span class="top__stripe" data-stripe aria-hidden="true"></span>
+    <p class="top__intro">Three countries, one mystery flag. Use the hints to build it.</p>
+    <p class="top__meta">
+      <span data-number></span>
+      <a class="link-button" href="./" data-today-link hidden>Today's puzzle</a>
+      <button class="link-button" type="button" data-archive-open>Archive</button>
+      <button class="link-button" type="button" data-help-open>How to play</button>
+    </p>
+  </header>
+
+  <main class="game">
+    <noscript><p>This game needs JavaScript.</p></noscript>
+
+    <!-- Sticky: the flag stays in view while you pick parts -->
+    <section class="preview" aria-label="Your flag">
+      <div class="preview__flag">
+        <div class="flag" data-preview></div>
+        <span class="preview__empty" data-preview-empty aria-hidden="true">?</span>
+      </div>
+      <p class="preview__attempt" data-attempt></p>
+    </section>
+
+    <div class="play">
+      <form class="builder" data-form>
+        <fieldset class="slot" id="slot-palette" data-slot="palette">
+          <legend class="slot__title">Colors<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
+          <p class="slot__solved" data-solved hidden></p>
+          <div class="clue" data-clue>
+            <ul class="hints" data-hints></ul>
+            <span class="clue__map" data-map></span>
+          </div>
+          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
+          <div class="options options--palette" data-options></div>
+        </fieldset>
+
+        <fieldset class="slot" id="slot-layout" data-slot="layout">
+          <legend class="slot__title">Layout<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
+          <p class="slot__solved" data-solved hidden></p>
+          <div class="clue" data-clue>
+            <ul class="hints" data-hints></ul>
+            <span class="clue__map" data-map></span>
+          </div>
+          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
+          <div class="options" data-options></div>
+        </fieldset>
+
+        <fieldset class="slot" id="slot-emblem" data-slot="emblem">
+          <legend class="slot__title">Emblem<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
+          <p class="slot__solved" data-solved hidden></p>
+          <div class="clue" data-clue>
+            <ul class="hints" data-hints></ul>
+            <span class="clue__map" data-map></span>
+          </div>
+          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
+          <div class="options" data-options></div>
+        </fieldset>
+
+        <!-- Sticks to the bottom of the screen while you build -->
+        <div class="bar">
+          <ul class="steps">
+            <li><a class="step" href="#slot-palette" data-step="palette"></a></li>
+            <li><a class="step" href="#slot-layout" data-step="layout"></a></li>
+            <li><a class="step" href="#slot-emblem" data-step="emblem"></a></li>
+          </ul>
+          <button class="button bar__button" type="submit" data-submit disabled>Check flag</button>
+        </div>
+      </form>
+
+      <section class="result" data-result hidden>
+        <h2 class="result__title" data-result-title tabindex="-1"></h2>
+        <p class="result__score" data-result-score></p>
+        <div class="flag result__flag" data-result-flag></div>
+        <ul class="result__sources" data-result-sources></ul>
+
+        <!-- Only after a win, and only when config.js has Supabase settings -->
+        <div class="names" data-naming hidden>
+          <form class="names__form" data-name-form hidden novalidate>
+            <label class="names__label" for="country-name">You just invented a country. What's it called?</label>
+            <div class="names__row">
+              <input class="names__input" id="country-name" type="text" maxlength="24" autocomplete="off"
+                     aria-describedby="country-name-help country-name-error" data-name-input>
+              <button class="button names__button" type="submit" data-name-button>Name it</button>
+            </div>
+            <p class="names__help" id="country-name-help">Letters, spaces and hyphens. Other players see a name only once 3 people chose it.</p>
+            <p class="names__error" id="country-name-error" data-name-error hidden></p>
+          </form>
+
+          <div class="names__result" data-name-result hidden>
+            <p class="names__same" data-name-same></p>
+            <h3 class="names__title" data-name-title>Popular names today</h3>
+            <ol class="names__top" data-name-top hidden></ol>
+            <p class="names__empty" data-name-top-empty hidden>No name has been picked by 3 or more players yet.</p>
+          </div>
+        </div>
+        <dl class="stats" data-stats></dl>
+
+        <!-- Only for today's puzzle: how often you won in 1, 2, 3, 4 or 5 guesses -->
+        <div class="dist" data-dist hidden>
+          <h3 class="dist__title">Guess distribution</h3>
+          <ol class="dist__list" data-dist-list></ol>
+        </div>
+        <p class="result__countdown" data-countdown></p>
+        <button class="button" type="button" data-share>Share result</button>
+        <!-- Shown only when copying fails, so the player can select and copy it by hand -->
+        <pre class="result__share-text" data-share-text hidden></pre>
+      </section>
+
+      <section class="history" data-history-block hidden>
+        <h2 class="history__title">Your guesses</h2>
+        <ol class="history__list" data-history></ol>
+      </section>
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </main>
+
+  <dialog class="help" data-help aria-labelledby="help-title">
+    <h2 id="help-title" class="help__title">How to play</h2>
+    <ol class="help__steps">
+      <li>Today's mystery flag mixes three parts: the <strong>colors</strong> of one country, the <strong>layout</strong> of another and the <strong>emblem</strong> of a third.</li>
+      <li>Each part starts with one free hint about its country. Stuck? <strong>Show another hint</strong> costs 1 point.</li>
+      <li>Pick colors, a layout and an emblem. Your flag is built as you go.</li>
+      <li>Press <strong>Check flag</strong>. Correct parts stay, wrong options are crossed out.</li>
+      <li>You have 5 guesses. Your score is guesses + hints: lower is better.</li>
+    </ol>
+    <p class="help__note">A new flag every day at midnight.</p>
+    <form method="dialog">
+      <button class="button" type="submit">Let's play</button>
+    </form>
+  </dialog>
+
+  <dialog class="help archive" data-archive aria-labelledby="archive-title">
+    <h2 id="archive-title" class="help__title">Archive</h2>
+    <p class="help__note">Play flags you missed. Archive games don't count in your stats.</p>
+    <ol class="archive__list" data-archive-list></ol>
+    <form method="dialog">
+      <button class="button" type="submit">Close</button>
+    </form>
+  </dialog>
+
+</body>
+</html>

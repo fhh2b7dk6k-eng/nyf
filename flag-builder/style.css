@@ -1,0 +1,656 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #16202a;
+  --text-soft: #4d5a67;
+  --line: #d5dbe1;
+  --accent: #2648d8;
+  --on-accent: #ffffff;
+  --right: #1a7f37;
+  --right-bg: #e3f4e8;
+  --wrong: #b42318;
+  --wrong-bg: #fdecea;
+  --radius: 0.75rem;
+  --space: 1rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161c;
+    --surface: #1b232c;
+    --text: #edf1f5;
+    --text-soft: #a9b4bf;
+    --line: #34404c;
+    --accent: #8aa2ff;
+    --on-accent: #0d1320;
+    --right: #6fd88a;
+    --right-bg: #173323;
+    --wrong: #ff8a80;
+    --wrong-bg: #3a1c1a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Jumping to a part (bottom bar, keyboard focus): don't end up under the sticky preview or bar.
+   --preview-h is set by game.js. Wide screens have the preview on the side, not on top. */
+html {
+  scroll-padding-top: calc(var(--preview-h, 0px) + 0.5rem);
+  scroll-padding-bottom: 5.5rem;
+}
+
+@media (min-width: 900px) {
+  html { scroll-padding-top: 1rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+
+.top,
+.game {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-inline: var(--space);
+}
+
+.top { padding-top: 1.25rem; text-align: center; }
+.top__title { margin: 0; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
+
+/* All game colours in a row, like a tiny flag */
+.top__stripe {
+  display: flex;
+  width: 8rem;
+  height: 0.375rem;
+  margin: 0.5rem auto 0;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--line); /* the white and black stripes stay visible */
+}
+
+.top__stripe span { flex: 1; }
+
+.top__intro { margin: 0.5rem 0 0; font-size: 0.9375rem; color: var(--text-soft); }
+
+@media (min-width: 640px) {
+  .top__title { font-size: 2rem; }
+}
+
+.top__meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.link-button {
+  display: inline-flex; /* also for the <a> "Today's puzzle": min-height doesn't work on inline elements */
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Flags ---------- */
+
+.flag svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 1px var(--line); /* white flags stay visible on a white page */
+}
+
+/* ---------- Preview (sticky) ---------- */
+
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: 0.75rem 0.5rem;
+  background: var(--bg);
+  text-align: center;
+}
+
+.preview__flag {
+  position: relative;
+  max-width: 11rem;
+  margin-inline: auto;
+}
+
+.preview__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #fff;
+  pointer-events: none;
+}
+
+.preview__attempt { margin: 0.375rem 0 0; font-size: 0.875rem; font-weight: 600; }
+
+@media (min-width: 640px) {
+  .preview__flag { max-width: 16rem; }
+}
+
+/* Wide screens: flag on the left, building on the right */
+@media (min-width: 900px) {
+  .game {
+    max-width: 62rem;
+    display: grid;
+    grid-template-columns: 20rem 1fr;
+    gap: 2rem;
+    align-items: start;
+    padding-top: 1.5rem;
+  }
+
+  .preview { top: 1rem; padding-top: 0; }
+  .preview__flag { max-width: none; }
+}
+
+/* ---------- Builder ---------- */
+
+.slot {
+  margin: 0 0 var(--space);
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* A legend normally sits on the border line. Floating it puts it inside the card, like a heading. */
+.slot__title {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.slot > :not(legend) { clear: both; }
+.slot__choice { font-weight: 400; color: var(--text-soft); }
+
+/* Solved: one line, no hints or options */
+.slot--solved { padding-block: 0.75rem; }
+.slot--solved .slot__title { margin-bottom: 0.125rem; }
+.slot__solved { margin: 0; font-weight: 600; color: var(--right); }
+
+.hints {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-soft);
+}
+
+/* Hints on the left, the region map on the right */
+.clue {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 8rem);
+  gap: 0.75rem;
+  align-items: start;
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .clue { grid-template-columns: 1fr minmax(0, 11rem); }
+}
+
+.map { display: block; width: 100%; height: auto; overflow: visible; } /* the Northern Europe circle sticks out at the top */
+.map path { fill: color-mix(in srgb, var(--text-soft) 45%, var(--surface)); } /* land: clearly visible, but calmer than the region */
+.map .map__on { fill: var(--accent); }
+
+.map__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke; /* 2 screen pixels, however small the map is drawn */
+}
+
+.hint-button {
+  min-height: 44px;
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px dashed var(--text-soft);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 150ms ease-out;
+}
+
+.hint-button:hover { border-color: var(--accent); }
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.option {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  padding: 0.375rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+.option:hover { border-color: var(--text-soft); }
+.option:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.option:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.option__visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+
+.option__label { font-size: 0.75rem; line-height: 1.25; }
+
+.swatches {
+  display: flex;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.swatches span { flex: 1; }
+
+.option.is-wrong { opacity: 0.4; cursor: not-allowed; }
+.option.is-wrong .option__label { text-decoration: line-through; }
+/* :has(input:checked) is listed too, otherwise the blue "chosen" style above wins */
+.option.is-right,
+.option.is-right:has(input:checked) { border-color: var(--right); background: var(--right-bg); }
+.option:has(input:disabled):not(.is-wrong, .is-right) { opacity: 0.4; cursor: default; }
+
+/* ---------- Bottom bar: steps + Check flag ---------- */
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: calc(var(--space) * -1); /* full width on small screens */
+  padding: 0.5rem var(--space);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+@media (min-width: 900px) {
+  .bar { margin-inline: 0; padding-inline: 0; }
+}
+
+.steps {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.125rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.step:hover { background: var(--surface); }
+
+.step__dot {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--text-soft);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.step[data-status="chosen"] { color: var(--text); }
+.step[data-status="chosen"] .step__dot { border-color: var(--accent); background: var(--accent); }
+.step[data-status="solved"] { color: var(--right); }
+.step[data-status="solved"] .step__dot { border-color: var(--right); background: var(--right); color: var(--surface); }
+
+.button.bar__button { flex: 1; width: auto; }
+
+/* ---------- Buttons ---------- */
+
+.button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- History + reveal ---------- */
+
+.history { padding-block: 1.5rem 0.5rem; }
+.history__title { margin: 0 0 0.75rem; font-size: 1.125rem; }
+
+.history__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guess { display: flex; align-items: center; gap: var(--space); }
+.guess__flag { flex: none; width: 5rem; }
+.guess__flag svg { display: block; width: 100%; height: auto; border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--line); }
+
+.guess__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.mark--right { background: var(--right-bg); color: var(--right); }
+.mark--wrong { background: var(--wrong-bg); color: var(--wrong); }
+
+/* One by one, like turning over a card. Only for the newest guess. */
+.mark--reveal {
+  animation: flip 400ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes flip {
+  from { opacity: 0; transform: rotateX(90deg); }
+  to { opacity: 1; transform: rotateX(0); }
+}
+
+/* ---------- Result ---------- */
+
+.result {
+  display: grid;
+  gap: var(--space);
+  margin-block: var(--space);
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.result__title { margin: 0; }
+.result__score { margin: -0.5rem 0 0; color: var(--text-soft); }
+.result__flag { max-width: 16rem; margin-inline: auto; width: 100%; }
+
+/* Game over: one column, the result first, no preview (the result shows the real flag) */
+.game.is-done { display: block; max-width: 40rem; padding-top: var(--space); }
+.game.is-done .preview { display: none; }
+.game.is-done .result { margin-top: 0; }
+.game.is-done .history { padding-top: 0; margin-bottom: 3rem; }
+
+/* ---------- Animations (all off with reduced motion, see the bottom of this file) ---------- */
+
+/* Wrong guess: the preview shakes once */
+.preview__flag.is-shaking { animation: shake 400ms ease-out; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-0.5rem); }
+  40% { transform: translateX(0.5rem); }
+  60% { transform: translateX(-0.25rem); }
+  80% { transform: translateX(0.25rem); }
+}
+
+/* Win: the flag pops up, then waves once from the pole (left edge) */
+.result__flag.is-celebrating svg {
+  transform-origin: left center;
+  animation: pop 450ms ease-out, wave 1100ms ease-in-out 450ms;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: perspective(40rem) rotateY(0) skewY(0); }
+  25% { transform: perspective(40rem) rotateY(-14deg) skewY(-3deg); }
+  50% { transform: perspective(40rem) rotateY(8deg) skewY(2deg); }
+  75% { transform: perspective(40rem) rotateY(-4deg) skewY(-1deg); }
+}
+.result__sources { margin: 0; padding: 0; list-style: none; }
+.result__countdown { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.stats div { display: grid; }
+.stats dt { order: 2; font-size: 0.75rem; color: var(--text-soft); }
+.stats dd { order: 1; margin: 0; font-size: 1.5rem; font-weight: 700; }
+.stats p { grid-column: 1 / -1; margin: 0; color: var(--text-soft); }
+
+/* ---------- Guess distribution ---------- */
+
+.dist { text-align: left; }
+.dist__title { margin: 0 0 0.5rem; font-size: 1rem; text-align: center; }
+
+.dist__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dist__row {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dist__guesses { font-weight: 700; text-align: center; }
+
+.dist__bar {
+  width: max(var(--share), 1.75rem); /* zero still gets a small bar, so the number fits */
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--line);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.dist__row.is-mine .dist__bar { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Archive ---------- */
+
+.archive__list {
+  display: grid;
+  gap: 0.25rem;
+  max-height: min(60vh, 28rem);
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.archive__link {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.archive__link:hover { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+.archive__link[aria-current="page"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.archive__number { font-weight: 700; font-variant-numeric: tabular-nums; }
+.archive__date { white-space: nowrap; }
+.archive__status { font-size: 0.8125rem; font-weight: 600; color: var(--text-soft); text-align: right; }
+.archive__status[data-state="won"] { color: var(--right); }
+.archive__status[data-state="lost"] { color: var(--wrong); }
+.archive__status[data-state="busy"] { color: var(--accent); }
+
+.result__share-text {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  font-size: 1rem;
+  text-align: left;
+  user-select: all; /* one click selects everything */
+}
+
+/* ---------- Naming the country ---------- */
+
+.names {
+  padding: var(--space);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  text-align: left;
+}
+
+.names__label { display: block; font-weight: 700; margin-bottom: 0.5rem; }
+
+.names__row { display: flex; gap: 0.5rem; }
+
+.names__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.names__input[aria-invalid="true"] { border-color: var(--wrong); }
+.names__button { width: auto; flex: none; }
+.names__help { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--text-soft); }
+.names__error { margin: 0.5rem 0 0; font-size: 0.875rem; font-weight: 600; color: var(--wrong); }
+
+.names__same { margin: 0 0 0.75rem; }
+.names__title { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.names__top {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.names__top li::marker { font-weight: 700; }
+.names__top li { padding-left: 0.25rem; }
+.names__count { float: right; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+.names__empty { margin: 0; color: var(--text-soft); }
+
+/* ---------- How to play ---------- */
+
+.help {
+  max-width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.help::backdrop { background: rgb(0 0 0 / 0.5); }
+.help__title { margin: 0 0 0.75rem; }
+.help__steps { margin: 0 0 0.75rem; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.help__note { margin: 0 0 1rem; color: var(--text-soft); }
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .hint-button,
+  .step,
+  .archive__link { transition: none; }
+  .mark--reveal,
+  .preview__flag.is-shaking,
+  .result__flag.is-celebrating svg { animation: none; }
+}

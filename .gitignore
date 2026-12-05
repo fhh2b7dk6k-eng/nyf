@@ -1,0 +1,8 @@
+# macOS folder settings
+.DS_Store
+
+# Not online (yet): only Flag Builder is published
+nederland-op-schaal/
+
+# Not part of the game
+.Rhistory
