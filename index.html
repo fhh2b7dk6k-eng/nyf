@@ -1,13 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flag Builder</title>
-  <!-- The main address sends you straight to the game -->
-  <meta http-equiv="refresh" content="0; url=flag-builder/">
+  <!-- Gelijk aan --achtergrond in speelbord.css; een meta-tag kan geen CSS-variabele lezen -->
+  <meta name="theme-color" content="#fff6e0">
+  <title>Speeltuin</title>
+  <meta name="description" content="Kleine interactieve webprojecten: één idee per pagina.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="speelbord.css">
 </head>
 <body>
-  <p><a href="flag-builder/">Go to Flag Builder</a></p>
+  <main class="bord">
+    <header class="bord__kop">
+      <h1 class="bord__titel">Speeltuin</h1>
+      <p class="bord__intro">Kleine interactieve webprojecten in de stijl van neal.fun: één idee per pagina, je leert door te doen.</p>
+    </header>
+
+    <section aria-labelledby="projecten-titel">
+      <h2 class="visueel-verborgen" id="projecten-titel">Projecten</h2>
+      <ul class="bord__stukken">
+        <li>
+          <article class="stuk stuk--teal stuk--online">
+            <p class="stuk__status">Online</p>
+            <h3 class="stuk__titel"><a class="stuk__link" href="nederland-op-schaal/">Nederland op schaal <span aria-hidden="true">→</span></a></h3>
+            <p>Je begint op het hoogste punt van héél Nederland en scrollt naar beneden tot het laagste punt.</p>
+          </article>
+        </li>
+        <li>
+          <article class="stuk stuk--amber stuk--online stuk--scheef">
+            <p class="stuk__status">Online</p>
+            <h3 class="stuk__titel"><a class="stuk__link" href="flag-builder/">Flag Builder <span aria-hidden="true">→</span></a></h3>
+            <p>Elke dag één mysterievlag, gemaakt van drie onderdelen uit drie verschillende landen.</p>
+          </article>
+        </li>
+        <li>
+          <article class="stuk stuk--koraal stuk--online">
+            <p class="stuk__status">Online</p>
+            <!-- Eigen repository, dus een eigen adres -->
+            <h3 class="stuk__titel"><a class="stuk__link" href="https://fhh2b7dk6k-eng.github.io/dutchillion/">Dutchillion <span aria-hidden="true">→</span></a></h3>
+            <p>Een dagelijkse quiz met open vragen: hoe minder spelers hetzelfde goede antwoord gaven, hoe hoger je score.</p>
+          </article>
+        </li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heel Nederland op schaal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="schaal.js" defer></script>
+</head>
+<body>
+
+  <header class="intro">
+    <h1 class="intro__titel">Heel Nederland op schaal</h1>
+    <p class="intro__tekst">Van het hoogste naar het laagste punt van Nederland. Eén meter is tien pixels.</p>
+    <p class="intro__hint" aria-hidden="true">Scroll naar beneden ↓</p>
+  </header>
+
+  <main>
+    <!-- Zonder JavaScript is dit een gewone lijst. schaal.js zet elk punt op de juiste hoogte.
+         Foto's: Wikimedia Commons, lokaal opgeslagen in fotos/ (500 px breed). Bronnen: Bronnen/Hoogtes van Nederland.md -->
+    <section class="schaal" data-schaal aria-label="Hoogtes van hoog naar laag">
+      <div class="schaal__liniaal" data-liniaal aria-hidden="true"></div>
+
+      <ol class="schaal__punten">
+        <li class="punt" data-hoogte="870">
+          <figure class="punt__foto">
+            <img src="fotos/saba.jpg" width="500" height="324" loading="lazy" alt="Het eiland Saba met wolken rond de top">
+            <figcaption>Foto: Richie Diesterheft, <a href="https://commons.wikimedia.org/wiki/File:Saba_with_cloud_cover.jpg">CC BY-SA 2.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">± 870 m</p>
+            <h2 class="punt__naam">Mount Scenery, Saba</h2>
+            <p class="punt__tekst">Hoogste punt van heel Nederland, in Caribisch Nederland. Een meting in 2024 kwam uit op ongeveer 870 m, lager dan de 887 m die lang werd genoemd.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--bouwwerk" data-hoogte="366.8">
+          <figure class="punt__foto">
+            <img src="fotos/gerbrandytoren.jpg" width="500" height="667" loading="lazy" alt="De Gerbrandytoren in IJsselstein">
+            <figcaption>Foto: Gouwenaar, <a href="https://commons.wikimedia.org/wiki/File:20131110_Gerbrandytoren.jpg">CC0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">366,8 m</p>
+            <h2 class="punt__naam">Gerbrandytoren, IJsselstein</h2>
+            <p class="punt__tekst">Zendmast en de hoogste constructie van Nederland. Hoger dan de Vaalserberg.</p>
+          </div>
+        </li>
+
+        <li class="punt" data-hoogte="322.4">
+          <figure class="punt__foto">
+            <img src="fotos/vaalserberg.jpg" width="500" height="333" loading="lazy" alt="De Vaalserberg">
+            <figcaption>Foto: Xamos, <a href="https://commons.wikimedia.org/wiki/File:Ac_vaalserberg.JPG">CC BY-SA 3.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">322,4 m</p>
+            <h2 class="punt__naam">Vaalserberg</h2>
+            <p class="punt__tekst">Hoogste punt van Europees Nederland, bij het Drielandenpunt in Limburg.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--bouwwerk" data-hoogte="215">
+          <figure class="punt__foto">
+            <img src="fotos/zalmhaven.jpg" width="500" height="907" loading="lazy" alt="De Zalmhaventoren in Rotterdam">
+            <figcaption>Foto: Sten, <a href="https://commons.wikimedia.org/wiki/File:Zalmhaventoren_(cropped).jpg">CC BY-SA 4.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">215 m</p>
+            <h2 class="punt__naam">De Zalmhaven, Rotterdam</h2>
+            <p class="punt__tekst">Hoogste gebouw van Nederland, gemeten tot de top van de mast.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--bouwwerk" data-hoogte="186">
+          <figure class="punt__foto">
+            <img src="fotos/euromast.jpg" width="500" height="821" loading="lazy" alt="De Euromast in Rotterdam">
+            <figcaption>Foto: F.Eveleens, <a href="https://commons.wikimedia.org/wiki/File:Rotterdam_euromast.jpg">CC BY-SA 3.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">186 m</p>
+            <h2 class="punt__naam">Euromast, Rotterdam</h2>
+            <p class="punt__tekst">Uitkijktoren. Was het hoogste gebouw van Nederland tot De Zalmhaven hem in 2021 inhaalde.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--bouwwerk" data-hoogte="112.32">
+          <figure class="punt__foto">
+            <img src="fotos/domtoren.jpg" width="500" height="936" loading="lazy" alt="De Domtoren in Utrecht">
+            <figcaption>Foto: Massimo Catarinella, <a href="https://commons.wikimedia.org/wiki/File:DomTorenUtrechtNederland.jpg">CC BY 3.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">112,32 m</p>
+            <h2 class="punt__naam">Domtoren, Utrecht</h2>
+            <p class="punt__tekst">Hoogste kerktoren van Nederland.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--bouwwerk" data-hoogte="63">
+          <figure class="punt__foto">
+            <img src="fotos/lange-jaap.jpg" width="500" height="750" loading="lazy" alt="Vuurtoren Lange Jaap in Den Helder">
+            <figcaption>Foto: Avda, <a href="https://commons.wikimedia.org/wiki/File:Den_Helder_-_Lange_Jaap_-_2018.jpg">CC BY-SA 3.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">± 63 m</p>
+            <h2 class="punt__naam">Lange Jaap, Den Helder</h2>
+            <p class="punt__tekst">Gietijzeren vuurtoren uit 1878, de hoogste die in Nederland nog brandt.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--nap" data-hoogte="0">
+          <figure class="punt__foto">
+            <img src="fotos/nap.jpg" width="500" height="667" loading="lazy" alt="NAP-referentiepunt bij het Waterlooplein in Amsterdam">
+            <figcaption>Foto: M.Minderhoud, <a href="https://commons.wikimedia.org/wiki/File:Nap_reference_waterlooplein.jpg">CC BY-SA 3.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">0 m</p>
+            <h2 class="punt__naam">NAP</h2>
+            <p class="punt__tekst">Normaal Amsterdams Peil. Alle hoogtes hier zijn ten opzichte van NAP.</p>
+          </div>
+        </li>
+
+        <li class="punt punt--label-onder" data-hoogte="-6.76">
+          <figure class="punt__foto">
+            <img src="fotos/laagste-punt.jpg" width="500" height="375" loading="lazy" alt="Het laagste punt van Nederland in de Zuidplaspolder">
+            <figcaption>Foto: AdriaanRo, <a href="https://commons.wikimedia.org/wiki/File:Laagste_punt_van_Nederland_2995_S.jpg">CC BY 4.0</a></figcaption>
+          </figure>
+          <div class="punt__inhoud">
+            <p class="punt__hoogte">−6,76 m</p>
+            <h2 class="punt__naam">Laagste punt van Nederland</h2>
+            <p class="punt__tekst">Een weiland in de Zuidplaspolder, bij Nieuwerkerk aan den IJssel.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="einde">
+    <p>Bouwwerken staan getekend alsof hun voet op NAP staat; in het echt ligt de grond iets hoger of lager.</p>
+    <p>Foto's via Wikimedia Commons; maker en licentie staan bij elke foto.</p>
+  </footer>
+
+  <!-- Hoogtemeter: alleen zichtbaar met JavaScript. De lijn in het midden is waar gemeten wordt. -->
+  <div class="meetlijn" data-meetlijn aria-hidden="true" hidden></div>
+  <div class="hoogtemeter" data-hoogtemeter aria-hidden="true" hidden>
+    <span class="hoogtemeter__waarde" data-hoogtemeter-waarde></span>
+    <span class="hoogtemeter__volgende" data-hoogtemeter-volgende></span>
+  </div>
+
+</body>
+</html>

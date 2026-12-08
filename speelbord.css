@@ -1,0 +1,193 @@
+/* Speelbord: stijl van de projectenpagina van de speeltuin (8 december 2026).
+   Projecten zijn dikke, gekleurde speelstukken met een harde schaduw. */
+
+:root {
+  --achtergrond: #fff6e0;
+  --inkt: #1a1a1a;
+
+  /* Eén kleur per project. Nieuw project? Kies er een kleur bij. */
+  --teal: #5dcaa5;
+  --amber: #ef9f27;
+  --koraal: #f0997b;
+
+  --rand: 2px solid var(--inkt);
+  --schaduw: 4px 4px 0 var(--inkt);
+  --schaduw-ingedrukt: 1px 1px 0 var(--inkt);
+  --hoek: 10px;
+  --scheef: rotate(-1.5deg);
+  --duur: 150ms;
+
+  --letter: "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--achtergrond);
+  color: var(--inkt);
+  font-family: var(--letter);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+.bord {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 48px 20px 64px;
+}
+
+@media (min-width: 768px) {
+  .bord {
+    padding: 80px 32px 96px;
+  }
+}
+
+/* Alleen voor schermlezers (bijvoorbeeld de kop "Projecten") */
+.visueel-verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Kop ---------- */
+.bord__kop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.bord__titel {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.bord__intro {
+  max-width: 60ch;
+  font-size: 1.125rem;
+}
+
+/* ---------- Speelstukken ---------- */
+.bord__stukken {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.bord__stukken > li {
+  display: grid; /* alle stukken even hoog */
+}
+
+.stuk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  padding: 20px;
+  background: var(--kleur);
+  border: var(--rand);
+  border-radius: var(--hoek);
+  box-shadow: var(--schaduw);
+}
+
+.stuk--teal { --kleur: var(--teal); }
+.stuk--amber { --kleur: var(--amber); }
+.stuk--koraal { --kleur: var(--koraal); }
+
+/* Scheef: los van online, zodat niet elk stuk dezelfde kant op hangt */
+.stuk {
+  --draai: rotate(0deg);
+  transform: var(--draai);
+}
+
+.stuk--scheef {
+  --draai: var(--scheef);
+}
+
+.stuk__status {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* De titel zakt naar onderen; de tekst staat eronder */
+.stuk__titel {
+  margin-top: auto;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* ---------- Online: het hele stuk is klikbaar ---------- */
+.stuk--online {
+  transition:
+    transform var(--duur) ease-out,
+    box-shadow var(--duur) ease-out;
+}
+
+.stuk__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Het klikvlak van de link ligt over het hele stuk */
+.stuk__link::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--hoek);
+}
+
+.stuk__link:focus-visible {
+  outline: none;
+}
+
+.stuk__link:focus-visible::after {
+  outline: 3px solid var(--inkt);
+  outline-offset: 4px;
+}
+
+/* Indrukken: het stuk schuift naar zijn schaduw toe */
+.stuk--online:hover,
+.stuk--online:focus-within {
+  transform: translate(3px, 3px) var(--draai);
+  box-shadow: var(--schaduw-ingedrukt);
+}
+
+.stuk--online:hover .stuk__titel,
+.stuk__link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Zonder beweging: alleen de schaduw verandert */
+@media (prefers-reduced-motion: reduce) {
+  .stuk--online {
+    transition: none;
+  }
+  .stuk--online:hover,
+  .stuk--online:focus-within {
+    transform: var(--draai);
+  }
+}
