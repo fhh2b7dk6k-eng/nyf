@@ -640,8 +640,19 @@ body {
 
 .help::backdrop { background: rgb(0 0 0 / 0.5); }
 .help__title { margin: 0 0 0.75rem; }
-.help__steps { margin: 0 0 0.75rem; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.help__lead { margin: 0 0 0.75rem; }
+.help__steps { margin: 0 0 1rem; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
 .help__note { margin: 0 0 1rem; color: var(--text-soft); }
+.help__note:has(+ .help__note) { margin-bottom: 0.25rem; } /* two notes in a row read as one block */
+
+.help__example {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+}
+
+.help__caption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-soft); }
 
 [hidden] { display: none !important; }
 

@@ -447,6 +447,10 @@ el.archiveOpen.addEventListener('click', () => {
 
 // ---------- How to play ----------
 
+// The example guess in the explanation (just an example, not today's answer)
+const EXAMPLE = { palette: 'green-white-red', layout: 'horizontal-3', emblem: 'star' };
+$('[data-help-example]').innerHTML = flagSVG(toFlag(EXAMPLE), `Example guess: ${describe(EXAMPLE)}`);
+
 el.helpOpen.addEventListener('click', () => el.help.showModal());
 if (!read('flag-builder-seen', false)) {
   write('flag-builder-seen', true);

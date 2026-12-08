@@ -130,14 +130,28 @@
 
   <dialog class="help" data-help aria-labelledby="help-title">
     <h2 id="help-title" class="help__title">How to play</h2>
+    <p class="help__lead">Today's mystery flag mixes the <strong>colors</strong> of one country, the <strong>layout</strong> of another and the <strong>emblem</strong> of a third.</p>
     <ol class="help__steps">
-      <li>Today's mystery flag mixes three parts: the <strong>colors</strong> of one country, the <strong>layout</strong> of another and the <strong>emblem</strong> of a third.</li>
-      <li>Each part starts with one free hint about its country. Stuck? <strong>Show another hint</strong> costs 1 point.</li>
-      <li>Pick colors, a layout and an emblem. Your flag is built as you go.</li>
-      <li>Press <strong>Check flag</strong>. Correct parts stay, wrong options are crossed out.</li>
-      <li>You have 5 guesses. Your score is guesses + hints: lower is better.</li>
+      <li><strong>Read the hints.</strong> The first one, with a map, is free. Each extra hint costs 1 point.</li>
+      <li><strong>Pick</strong> colors, a layout and an emblem. Your flag is built as you go.</li>
+      <li>Press <strong>Check flag</strong> to see which parts are right.</li>
     </ol>
-    <p class="help__note">A new flag every day at midnight.</p>
+
+    <!-- An example guess, in the same style as "Your guesses" in the game. The flag is drawn by game.js. -->
+    <figure class="help__example">
+      <div class="guess">
+        <span class="guess__flag" data-help-example></span>
+        <ul class="guess__marks">
+          <li class="mark mark--right">✓ Colors</li>
+          <li class="mark mark--wrong">✗ Layout</li>
+          <li class="mark mark--wrong">✗ Emblem</li>
+        </ul>
+      </div>
+      <figcaption class="help__caption">Right parts stay. Wrong options are crossed out, so you pick again.</figcaption>
+    </figure>
+
+    <p class="help__note">5 guesses. Score = guesses + hints: lower is better.</p>
+    <p class="help__note">A new flag every day at midnight. Missed one? Play it in the <strong>Archive</strong>.</p>
     <form method="dialog">
       <button class="button" type="submit">Let's play</button>
     </form>
