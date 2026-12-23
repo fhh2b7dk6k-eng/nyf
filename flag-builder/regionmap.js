@@ -5,6 +5,12 @@ import { MAP_VIEWBOX, MAP_REGIONS, MAP_FOCUS } from './map.js';
 const SMALL = 70; // regions with a focus radius up to this get a circle, otherwise you'd hardly see them
 const RING_GAP = 14; // space between the land and the circle (map units, the map is 1000 wide)
 
+// The map zooms in on this much of the world: big enough to recognise the continents around it
+const VIEW_W = 500;
+const VIEW_H = 280;
+const [, , MAP_W, MAP_H] = MAP_VIEWBOX.split(' ').map(Number);
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
 // "A country in the Caribbean." -> "Caribbean". null if the hint names no region on the map.
 export function regionFromHint(hint) {
   const match = hint.match(/^A country in (?:the )?(.+)\.$/);
@@ -24,6 +30,10 @@ export function regionMapSVG(region) {
     .join('');
   const [x, y, r] = MAP_FOCUS[region];
   const ring = r <= SMALL ? `<circle class="map__ring" cx="${x}" cy="${y}" r="${r + RING_GAP}"/>` : '';
+  // Centre on the region, but don't run off the left or right side. A bit of empty sea above and below
+  // is fine: Northern Europe's circle sticks out at the top.
+  const left = clamp(x - VIEW_W / 2, 0, MAP_W - VIEW_W);
+  const top = clamp(y - VIEW_H / 2, -40, MAP_H + 40 - VIEW_H);
   // The region last, so it's drawn on top of its neighbours
-  return `<svg class="map" viewBox="${MAP_VIEWBOX}" aria-hidden="true" focusable="false">${paths}<path class="map__on" d="${MAP_REGIONS[region]}"/>${ring}</svg>`;
+  return `<svg class="map" viewBox="${left} ${top} ${VIEW_W} ${VIEW_H}" aria-hidden="true" focusable="false">${paths}<path class="map__on" d="${MAP_REGIONS[region]}"/>${ring}</svg>`;
 }

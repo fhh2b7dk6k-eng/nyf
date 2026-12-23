@@ -25,14 +25,26 @@
   <main class="game">
     <noscript><p>This game needs JavaScript.</p></noscript>
 
-    <!-- Sticky: the flag stays in view while you pick parts -->
-    <section class="preview" aria-label="Your flag">
-      <div class="preview__flag">
-        <div class="flag" data-preview></div>
-        <span class="preview__empty" data-preview-empty aria-hidden="true">?</span>
-      </div>
-      <p class="preview__attempt" data-attempt></p>
-    </section>
+    <!-- Wide screens: one pole with your flag on top and your earlier guesses below it.
+         Small screens: only the flag sticks to the top, the guesses come after the form (see style.css). -->
+    <div class="side">
+      <section class="preview" aria-label="Your flag">
+        <div class="preview__flag">
+          <div data-preview></div>
+          <span class="preview__empty" data-preview-empty aria-hidden="true">?</span>
+        </div>
+        <div class="preview__tries">
+          <!-- Five small flags: one falls over with every wrong guess. The text next to it says the same. -->
+          <span class="tries" data-tries aria-hidden="true"></span>
+          <p class="preview__attempt" data-attempt></p>
+        </div>
+      </section>
+
+      <section class="history" data-history-block hidden>
+        <h2 class="history__title">Your guesses</h2>
+        <ol class="history__list" data-history></ol>
+      </section>
+    </div>
 
     <div class="play">
       <form class="builder" data-form>
@@ -40,10 +52,10 @@
           <legend class="slot__title">Colors<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
           <p class="slot__solved" data-solved hidden></p>
           <div class="clue" data-clue>
-            <ul class="hints" data-hints></ul>
+            <ul class="hints" data-hints role="list"></ul>
+            <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
             <span class="clue__map" data-map></span>
           </div>
-          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
           <div class="options options--palette" data-options></div>
         </fieldset>
 
@@ -51,10 +63,10 @@
           <legend class="slot__title">Layout<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
           <p class="slot__solved" data-solved hidden></p>
           <div class="clue" data-clue>
-            <ul class="hints" data-hints></ul>
+            <ul class="hints" data-hints role="list"></ul>
+            <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
             <span class="clue__map" data-map></span>
           </div>
-          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
           <div class="options" data-options></div>
         </fieldset>
 
@@ -62,10 +74,10 @@
           <legend class="slot__title">Emblem<span class="slot__choice" data-choice aria-hidden="true"></span></legend>
           <p class="slot__solved" data-solved hidden></p>
           <div class="clue" data-clue>
-            <ul class="hints" data-hints></ul>
+            <ul class="hints" data-hints role="list"></ul>
+            <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
             <span class="clue__map" data-map></span>
           </div>
-          <button class="hint-button" type="button" data-hint>Show another hint (+1)</button>
           <div class="options" data-options></div>
         </fieldset>
 
@@ -83,8 +95,8 @@
       <section class="result" data-result hidden>
         <h2 class="result__title" data-result-title tabindex="-1"></h2>
         <p class="result__score" data-result-score></p>
-        <div class="flag result__flag" data-result-flag></div>
-        <ul class="result__sources" data-result-sources></ul>
+        <div class="result__flag" data-result-flag></div>
+        <ul class="result__sources" data-result-sources role="list"></ul>
 
         <!-- Only after a win, and only when config.js has Supabase settings -->
         <div class="names" data-naming hidden>
@@ -117,11 +129,6 @@
         <button class="button" type="button" data-share>Share result</button>
         <!-- Shown only when copying fails, so the player can select and copy it by hand -->
         <pre class="result__share-text" data-share-text hidden></pre>
-      </section>
-
-      <section class="history" data-history-block hidden>
-        <h2 class="history__title">Your guesses</h2>
-        <ol class="history__list" data-history></ol>
       </section>
     </div>
 

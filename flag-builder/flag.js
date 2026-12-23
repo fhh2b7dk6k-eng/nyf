@@ -16,7 +16,15 @@ const polygon = (points, fill) =>
   `<polygon points="${points.map(([x, y]) => `${r1(x)},${r1(y)}`).join(' ')}" fill="${fill}"/>`;
 const indexes = (count) => [...Array(count).keys()];
 
-export function flagSVG({ colors, layout, emblem }, label = '') {
+export { W as FLAG_W, H as FLAG_H };
+
+export function flagSVG(flag, label = '') {
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<svg viewBox="0 0 ${W} ${H}" ${a11y} xmlns="http://www.w3.org/2000/svg">${flagShapes(flag)}</svg>`;
+}
+
+// Only the shapes, without the <svg> around them (cloth.js cuts them into strips).
+export function flagShapes({ colors, layout, emblem }) {
   const field = drawLayout(layout ?? 'plain', colors);
   let emblemSvg = '';
 
@@ -27,8 +35,13 @@ export function flagSVG({ colors, layout, emblem }, label = '') {
     emblemSvg = drawEmblem(emblem, spot, fill, unused[1]);
   }
 
-  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
-  return `<svg viewBox="0 0 ${W} ${H}" ${a11y} xmlns="http://www.w3.org/2000/svg">${field.svg}${emblemSvg}</svg>`;
+  return field.svg + emblemSvg;
+}
+
+// The two colours that differ most: [background, emblem]. Used to show emblems as clearly as possible.
+export function clearestPair(colors) {
+  const pairs = colors.flatMap((a, i) => colors.slice(i + 1).map((b) => [a, b]));
+  return pairs.reduce((best, pair) => (contrast(...pair) > contrast(...best) ? pair : best));
 }
 
 // Returns the shapes, which colour indexes were used, and where an emblem goes ("spot").

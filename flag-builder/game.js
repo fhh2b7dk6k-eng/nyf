@@ -1,5 +1,6 @@
 import { COLORS, PALETTES, LAYOUTS, EMBLEMS, COUNTRIES, checkData } from './data.js';
-import { flagSVG } from './flag.js';
+import { flagSVG, clearestPair } from './flag.js';
+import { hangFlag } from './cloth.js';
 import { puzzleFor, dayNumber, dateFor, msUntilNext } from './puzzle.js';
 import { regionFromHint, regionMapSVG, checkRegions } from './regionmap.js';
 import { namesEnabled, normalizeName, isValidName, displayName, submitName, nameStats } from './names.js';
@@ -48,6 +49,7 @@ const el = {
   previewFlag: $('.preview__flag'),
   preview: $('[data-preview]'),
   previewEmpty: $('[data-preview-empty]'),
+  tries: $('[data-tries]'),
   attempt: $('[data-attempt]'),
   form: $('[data-form]'),
   submit: $('[data-submit]'),
@@ -99,7 +101,9 @@ function write(key, value) {
 const state = read(storageKey, { guesses: [], hints: { palette: 0, layout: 0, emblem: 0 } });
 const pick = { palette: null, layout: null, emblem: null };
 let revealing = false;
-let celebrate = false; // true right after winning, for the win animation (not on reload)
+let justFinished = false; // true right after the last guess: only then the flag is put together (not on reload)
+let shownFlag = ''; // which parts the preview shows now, so it only waves when something changed
+let optionColors; // the palette the layout and emblem options are drawn in
 
 const save = () => write(storageKey, state);
 
@@ -146,14 +150,30 @@ el.stripe.innerHTML = Object.values(COLORS).map((hex) => `<span style="backgroun
 
 // ---------- Build the options once ----------
 
-function optionVisual(key, id) {
+// Layouts and emblems in the colours you picked, or grey as long as you haven't.
+function optionVisual(key, id, palette = null) {
+  const { colors } = toFlag({ palette });
   if (key === 'palette') {
     const stripes = PALETTES[id].colors.map((name) => `<span style="background:${COLORS[name]}"></span>`).join('');
     return `<span class="swatches">${stripes}</span>`;
   }
-  if (key === 'layout') return flagSVG({ colors: GREYS, layout: id, emblem: null });
-  return flagSVG({ colors: GREYS_EMBLEM, layout: 'plain', emblem: id });
+  if (key === 'layout') return flagSVG({ colors, layout: id, emblem: null });
+  // Emblems are shown large on a plain field: on some layouts they'd be too small to recognise
+  return flagSVG({ colors: palette ? clearestPair(colors) : GREYS_EMBLEM, layout: 'plain', emblem: id });
 }
+
+// Redraw the layout and emblem options when you pick other colours.
+function colorOptions() {
+  if (optionColors === pick.palette) return;
+  optionColors = pick.palette;
+  for (const key of ['layout', 'emblem']) {
+    for (const input of el.form.querySelectorAll(`[data-slot="${key}"] input`)) {
+      input.closest('.option').querySelector('.option__visual').innerHTML = optionVisual(key, input.value, pick.palette);
+    }
+  }
+}
+
+el.tries.innerHTML = '<span class="try"></span>'.repeat(MAX_GUESSES);
 
 for (const slot of SLOTS) {
   const fieldset = el.form.querySelector(`[data-slot="${slot.key}"]`);
@@ -221,7 +241,7 @@ el.form.addEventListener('submit', (event) => {
     revealing = false;
     for (const s of SLOTS) if (!isRight(guess, s.key)) pick[s.key] = null; // choose again
     if (finished()) recordStats();
-    celebrate = won();
+    justFinished = finished();
     update();
     if (finished()) {
       el.resultTitle.focus({ preventScroll: true });
@@ -239,6 +259,46 @@ function shake(element) {
   void element.offsetWidth; // restart the animation if it was still running
   element.classList.add('is-shaking');
   element.addEventListener('animationend', () => element.classList.remove('is-shaking'), { once: true });
+}
+
+// ---------- The end: three parts become one flag ----------
+
+const PART_STEP = 750; // ms per part
+
+// Each part flies from its country into the flag, which changes when the part arrives.
+function assembleFlag(flag, label) {
+  const parts = { palette: null, layout: null, emblem: null };
+  hangFlag(el.resultFlag, toPreview(parts), label);
+  const items = [...el.resultSources.children];
+
+  SLOTS.forEach((slot, i) => {
+    const wait = { delay: i * PART_STEP, fill: 'backwards', easing: 'ease-out' };
+    items[i].animate([{ opacity: 0, transform: 'translateY(0.5rem)' }, { opacity: 1, transform: 'none' }], { ...wait, duration: 250 });
+
+    // A copy makes the trip, so the part itself stays next to its country
+    const visual = items[i].querySelector('.source__visual');
+    const copy = visual.cloneNode(true);
+    copy.classList.add('source__visual--flying');
+    visual.after(copy);
+    const from = visual.getBoundingClientRect();
+    const to = el.resultFlag.getBoundingClientRect();
+    const dx = to.x + to.width / 2 - (from.x + from.width / 2);
+    const dy = to.y + to.height / 2 - (from.y + from.height / 2);
+    const trip = copy.animate(
+      [
+        { transform: 'none', opacity: 0 },
+        { transform: 'none', opacity: 1, offset: 0.2 },
+        { transform: `translate(${dx}px, ${dy}px) scale(1.8)`, opacity: 0 },
+      ],
+      { ...wait, delay: wait.delay + 200, duration: PART_STEP - 150, easing: 'ease-in' },
+    );
+    trip.finished.then(() => {
+      copy.remove();
+      parts[slot.key] = flag[slot.key];
+      const last = i === SLOTS.length - 1;
+      hangFlag(el.resultFlag, toPreview(parts), label, last ? { wave: won() ? 13 : 5, ms: 3500 } : {});
+    });
+  });
 }
 
 // ---------- Stats: streak over several days ----------
@@ -534,7 +594,13 @@ function update() {
   el.number.textContent = `Puzzle #${puzzle.number}${mode === 'archive' ? ' · Archive' : mode === 'test' ? ' · Test' : ''}`;
   el.todayLink.hidden = mode === 'daily';
   el.nameTitle.textContent = mode === 'daily' ? 'Popular names today' : 'Popular names'; 
-  el.preview.innerHTML = flagSVG(toPreview(pick), `Your flag: ${describe(pick)}`);
+  colorOptions();
+  const parts = JSON.stringify(pick);
+  if (parts !== shownFlag) {
+    shownFlag = parts;
+    hangFlag(el.preview, toPreview(pick), `Your flag: ${describe(pick)}`, { wave: reduceMotion.matches ? 0 : 8 });
+  }
+  [...el.tries.children].forEach((flag, i) => flag.classList.toggle('is-down', i < state.guesses.length));
   el.previewEmpty.hidden = !nothingPicked || done;
   el.attempt.textContent = done
     ? ''
@@ -555,13 +621,15 @@ function update() {
     el.resultScore.textContent = won()
       ? `Score: ${guesses + hintsUsed()} (${guessCount(guesses)} + ${hintCount(hintsUsed())}). Lower is better.`
       : `Score: X (${hintCount(hintsUsed())} used).`;
-    el.resultFlag.innerHTML = flagSVG(toFlag(puzzle.target), `Today's flag: ${describe(puzzle.target)}`);
-    el.resultFlag.classList.toggle('is-celebrating', celebrate && !reduceMotion.matches);
-    celebrate = false;
-    el.resultSources.innerHTML = `
-      <li><strong>Colors</strong> from ${sources.palette.name}</li>
-      <li><strong>Layout</strong> from ${sources.layout.name}</li>
-      <li><strong>Emblem</strong> from ${sources.emblem.name}</li>`;
+    el.resultSources.innerHTML = SLOTS.map(({ key, name }) => `
+      <li class="source">
+        <span class="source__visual" aria-hidden="true">${optionVisual(key, puzzle.target[key])}</span>
+        <span><strong>${name}</strong> from ${sources[key].name}</span>
+      </li>`).join('');
+    const label = `Today's flag: ${describe(puzzle.target)}`;
+    if (justFinished && !reduceMotion.matches) assembleFlag(puzzle.target, label);
+    else hangFlag(el.resultFlag, toFlag(puzzle.target), label);
+    justFinished = false;
     renderStats();
     startCountdown();
     renderNaming();
