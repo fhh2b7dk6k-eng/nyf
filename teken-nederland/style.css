@@ -1,0 +1,276 @@
+/* Teken Nederland: bouwt voort op ../speelbord.css (kleuren, knoppen, letter, stippen). */
+
+:root {
+  --paneel: #fffdf7;
+
+  /* Uitslag. teken.js leest deze drie voor het canvas, zodat ze maar op één plek staan. */
+  --goed: var(--teal);
+  --vergeten: var(--amber);
+  --teveel: var(--koraal);
+}
+
+/* Wat je ziet hangt af van de class js, die in de <head> wordt gezet */
+html:not(.js) .alleen-js,
+.js .zonder-js,
+.js .vlak__omtrek {
+  display: none !important; /* wint altijd, ook van #tekenen verderop */
+}
+
+.teken {
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: 24px 20px 64px;
+  background: var(--achtergrond); /* geen stippen achter de tekst */
+}
+
+.teken__kop {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.teken__terug {
+  justify-self: start;
+  padding-block: 10px;
+}
+
+.teken a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.teken a:focus-visible {
+  outline: 3px solid var(--inkt);
+  outline-offset: 3px;
+}
+
+.teken__titel {
+  font-size: clamp(2.25rem, 8vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.teken__intro {
+  max-width: 55ch;
+  font-size: 1.125rem;
+}
+
+/* ---------- Tekenvlak en paneel ---------- */
+.teken__spel {
+  display: grid;
+  gap: 20px;
+}
+
+.vlak {
+  position: relative;
+  /* Nooit hoger dan het scherm: dan blijft er altijd iets over om te scrollen */
+  width: min(100%, 70svh * 2745 / 3223);
+  aspect-ratio: 2745 / 3223;
+  margin-inline: auto;
+  background: var(--paneel);
+  border: var(--rand);
+  border-radius: var(--hoek);
+  box-shadow: var(--schaduw);
+}
+
+.vlak__omtrek,
+.vlak__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--hoek) - 2px); /* de binnenkant van de rand */
+}
+
+.vlak__omtrek path {
+  fill: var(--paneel);
+  stroke: var(--inkt);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.vlak__omtrek #land { fill: var(--lila); }
+.vlak__omtrek #wadden { fill: var(--lila); }
+.vlak__omtrek #water { stroke-width: 1px; }
+
+.vlak__canvas {
+  cursor: crosshair;
+  touch-action: none; /* de browser scrollt en zoomt hier niet: elke beweging is voor ons */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.vlak__canvas:focus-visible {
+  outline: 3px solid var(--inkt);
+  outline-offset: 5px;
+}
+
+.vlak__canvas.is-klaar {
+  cursor: default;
+  touch-action: auto; /* na de uitslag valt er niets te tekenen, dus mag scrollen weer */
+}
+
+.vlak__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 500;
+  pointer-events: none; /* klikken gaan door naar het canvas */
+}
+
+.paneel,
+#tekenen,
+#uitslag {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .knoppen { /* de drie knoppen passen zo naast elkaar op 375 px */
+    gap: 10px;
+  }
+
+  .knoppen .knop {
+    padding-inline: 12px;
+    font-size: 0.9375rem;
+  }
+}
+
+.knop--klaar {
+  background: var(--lila);
+}
+
+.knop:disabled {
+  color: color-mix(in srgb, var(--inkt) 60%, transparent);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
+.melding:empty {
+  display: none;
+}
+
+.melding {
+  font-weight: 500;
+}
+
+/* ---------- Uitslag ---------- */
+.uitslag__titel {
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.uitslag__titel:focus {
+  outline: none; /* krijgt alleen focus om voorgelezen te worden */
+}
+
+#uitslag .knop {
+  justify-self: start;
+}
+
+.legenda {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.staal {
+  flex: none;
+  width: 28px;
+  height: 18px;
+  border: 1.5px solid var(--inkt);
+}
+
+.staal--goed { background: var(--goed); }
+
+/* Strepen en stippen: ook zonder kleur te onderscheiden */
+.staal--vergeten {
+  background: repeating-linear-gradient(135deg, var(--inkt) 0 1.5px, var(--vergeten) 1.5px 6px);
+}
+
+.staal--teveel {
+  background: radial-gradient(circle, var(--inkt) 1.3px, var(--teveel) 1.8px) 0 0 / 7px 7px;
+}
+
+.staal--jouw,
+.staal--echt {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--inkt);
+}
+
+.staal--echt {
+  border-top: 3px solid var(--inkt);
+}
+
+/* ---------- Uitleg en bron ---------- */
+.uitleg {
+  display: grid;
+  gap: 10px;
+  max-width: 62ch;
+  margin-top: 48px;
+}
+
+.uitleg h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.uitleg h3 {
+  margin-top: 10px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.uitleg ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.25rem;
+}
+
+.bron {
+  max-width: 62ch;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: var(--rand);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 800px) {
+  .teken {
+    padding: 40px 32px 80px;
+  }
+
+  .teken__spel {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .vlak {
+    margin-inline: 0;
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Een speelstuk: amber met inktrand en harde schaduw, zoals op de projectenpagina -->
+  <rect x="7" y="7" width="23" height="23" rx="5" fill="#1a1a1a"/>
+  <rect x="2" y="2" width="23" height="23" rx="5" fill="#ef9f27" stroke="#1a1a1a" stroke-width="2.5"/>
+</svg>

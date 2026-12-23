@@ -7,13 +7,23 @@
   <meta name="theme-color" content="#fff6e0">
   <title>Speeltuin</title>
   <meta name="description" content="Kleine interactieve webprojecten: één idee per pagina.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="speelbord.css">
+  <!-- Alleen het oppakken en verschuiven; zonder JavaScript werkt de rest gewoon -->
+  <script src="speelbord.js" defer></script>
 </head>
 <body>
+  <!-- Achtergrond: drie vormen in de projectkleuren, puur decoratie -->
+  <div class="vormen" aria-hidden="true">
+    <svg class="vorm vorm--cirkel" viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="49"/></svg>
+    <svg class="vorm vorm--driehoek" viewBox="0 0 100 100" focusable="false"><path d="M50 6 L94 90 H6 Z"/></svg>
+    <svg class="vorm vorm--kwart" viewBox="0 0 100 100" focusable="false"><path d="M100 0 A100 100 0 0 0 0 100 H100 Z"/></svg>
+  </div>
+
   <main class="bord">
     <header class="bord__kop">
       <h1 class="bord__titel">Speeltuin</h1>
@@ -21,31 +31,89 @@
     </header>
 
     <section aria-labelledby="projecten-titel">
-      <h2 class="visueel-verborgen" id="projecten-titel">Projecten</h2>
+      <!-- tabindex="-1": Opruimen zet de focus hierop als de knop verdwijnt -->
+      <h2 class="visueel-verborgen" id="projecten-titel" tabindex="-1">Projecten</h2>
+      <!-- --i is de volgorde waarin de stukken op het bord vallen -->
       <ul class="bord__stukken">
-        <li>
+        <li style="--i: 0">
           <article class="stuk stuk--teal stuk--online">
-            <p class="stuk__status">Online</p>
+            <div class="stuk__kop">
+              <!-- Een berg met een pad dat afdaalt tot onder de waterlijn -->
+              <svg class="stuk__plaatje" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+                <path class="vul" d="M4 40 L24 8 L34 22 L42 14 L68 40 Z"/>
+                <path class="geen streep pad" d="M24 8 L30 20 L26 28 L36 34 L44 46"/>
+                <path class="geen" d="M2 44 H70"/>
+              </svg>
+              <p class="stuk__status">Online</p>
+            </div>
             <h3 class="stuk__titel"><a class="stuk__link" href="nederland-op-schaal/">Nederland op schaal <span aria-hidden="true">→</span></a></h3>
             <p>Je begint op het hoogste punt van héél Nederland en scrollt naar beneden tot het laagste punt.</p>
           </article>
         </li>
-        <li>
+        <li style="--i: 1">
           <article class="stuk stuk--amber stuk--online stuk--scheef">
-            <p class="stuk__status">Online</p>
+            <div class="stuk__kop">
+              <!-- Een vlag uit drie delen: strepen, een vlak en een embleem -->
+              <svg class="stuk__plaatje" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+                <path class="geen" d="M8 4 V46"/>
+                <g class="doek">
+                  <rect class="vul" x="8" y="6" width="54" height="32" rx="2"/>
+                  <path class="geen" d="M26 6 V38 M44 6 V38"/>
+                  <path class="geen" d="M8 16 H26 M8 27 H26"/>
+                  <rect class="inkt" x="29" y="17" width="12" height="10" rx="1"/>
+                  <circle class="inkt" cx="53" cy="22" r="5"/>
+                </g>
+              </svg>
+              <p class="stuk__status">Online<span class="stuk__extra" data-puzzel hidden></span></p>
+            </div>
             <h3 class="stuk__titel"><a class="stuk__link" href="flag-builder/">Flag Builder <span aria-hidden="true">→</span></a></h3>
             <p>Elke dag één mysterievlag, gemaakt van drie onderdelen uit drie verschillende landen.</p>
           </article>
         </li>
-        <li>
+        <li style="--i: 2">
           <article class="stuk stuk--koraal stuk--online">
-            <p class="stuk__status">Online</p>
+            <div class="stuk__kop">
+              <!-- Staafjes van veel naar weinig spelers; het kleinste (het zeldzame antwoord) is gemarkeerd -->
+              <svg class="stuk__plaatje" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+                <rect class="vul staaf" style="--j: 0" x="4" y="10" width="10" height="34" rx="1"/>
+                <rect class="vul staaf" style="--j: 1" x="17" y="18" width="10" height="26" rx="1"/>
+                <rect class="vul staaf" style="--j: 2" x="30" y="25" width="10" height="19" rx="1"/>
+                <rect class="vul staaf" style="--j: 3" x="43" y="32" width="10" height="12" rx="1"/>
+                <rect class="inkt staaf" style="--j: 4" x="56" y="38" width="10" height="6" rx="1"/>
+                <path class="geen pijl" d="M61 30 V20 M57 24 L61 20 L65 24"/>
+              </svg>
+              <p class="stuk__status">Online</p>
+            </div>
             <!-- Eigen repository, dus een eigen adres -->
             <h3 class="stuk__titel"><a class="stuk__link" href="https://fhh2b7dk6k-eng.github.io/dutchillion/">Dutchillion <span aria-hidden="true">→</span></a></h3>
             <p>Een dagelijkse quiz met open vragen: hoe minder spelers hetzelfde goede antwoord gaven, hoe hoger je score.</p>
           </article>
         </li>
+        <li style="--i: 3">
+          <article class="stuk stuk--lila stuk--online stuk--scheef">
+            <div class="stuk__kop">
+              <!-- Nederland met een getekende stippellijn die er net naast zit -->
+              <svg class="stuk__plaatje" viewBox="0 0 72 48" aria-hidden="true" focusable="false">
+                <path class="vul" d="M29 12 L39 5 L50 4 L53 11 L49 17 L52 23 L48 28 L41 29 L44 36 L39 39 L42 45 L38 45 L38 38 L32 34 L15 37 L16 33 L22 26 L27 19 Z"/>
+                <path class="geen streep pad" d="M24 8 L46 1 L59 9 L57 28 L47 33 L46 41 L30 40 L9 42 L11 29 L20 19 Z"/>
+              </svg>
+              <p class="stuk__status">Nieuw</p>
+            </div>
+            <h3 class="stuk__titel"><a class="stuk__link" href="teken-nederland/">Teken Nederland <span aria-hidden="true">→</span></a></h3>
+            <p>Teken de omtrek van Nederland uit je hoofd. Daarna schuift de echte omtrek over je tekening.</p>
+          </article>
+        </li>
+        <li style="--i: 4">
+          <!-- Lege plek voor het volgende project; geen link, niet te verslepen -->
+          <div class="stuk stuk--leeg">
+            <p class="stuk__titel">Binnenkort</p>
+          </div>
+        </li>
       </ul>
+      <!-- Verschijnt pas als je een stuk hebt verschoven (speelbord.js) -->
+      <div class="bord__acties">
+        <button class="knop" type="button" data-opruimen hidden>Opruimen</button>
+      </div>
     </section>
   </main>
 </body>

@@ -9,13 +9,20 @@
   --teal: #5dcaa5;
   --amber: #ef9f27;
   --koraal: #f0997b;
+  --lila: #b9a0ec;
 
   --rand: 2px solid var(--inkt);
   --schaduw: 4px 4px 0 var(--inkt);
   --schaduw-ingedrukt: 1px 1px 0 var(--inkt);
+  --schaduw-opgetild: 10px 10px 0 var(--inkt);
   --hoek: 10px;
   --scheef: rotate(-1.5deg);
   --duur: 150ms;
+  --stuiter: cubic-bezier(0.34, 1.56, 0.64, 1); /* schiet iets door en veert terug */
+
+  /* Achtergrond: stippen op vaste afstand, zoals een spelbord met gaatjes */
+  --raster: 24px;
+  --stip: color-mix(in srgb, var(--inkt) 16%, transparent);
 
   --letter: "Bricolage Grotesque", system-ui, sans-serif;
 }
@@ -28,7 +35,10 @@
 
 body {
   margin: 0;
-  background: var(--achtergrond);
+  background-color: var(--achtergrond);
+  /* Kent de browser color-mix() niet, dan valt alleen de afbeelding weg: gewoon crème */
+  background-image: radial-gradient(circle, var(--stip) 1.5px, transparent 2px);
+  background-size: var(--raster) var(--raster);
   color: var(--inkt);
   font-family: var(--letter);
   font-size: 1rem;
@@ -41,6 +51,65 @@ h3,
 p,
 ul {
   margin: 0;
+}
+
+/* hidden wint altijd, ook van display: block uit een class */
+[hidden] {
+  display: none !important;
+}
+
+/* Geselecteerde tekst in de kleuren van het bord */
+::selection {
+  background: var(--amber);
+  color: var(--inkt);
+}
+
+/* ---------- Vormen op de rand: losse vlakken in de projectkleuren, achter alles ---------- */
+.vormen {
+  position: fixed; /* blijven liggen terwijl de stukken eroverheen scrollen */
+  inset: 0;
+  z-index: -1;
+  overflow: hidden; /* wat buiten beeld valt, geeft geen horizontale scrollbalk */
+  pointer-events: none;
+}
+
+.vorm {
+  position: absolute;
+  overflow: visible;
+  stroke: var(--inkt);
+  stroke-linejoin: round;
+}
+
+.vorm * {
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke; /* rand blijft 2px, hoe groot de vorm ook is */
+}
+
+/* Rechtsboven, voor een deel buiten beeld */
+.vorm--cirkel {
+  top: 0;
+  right: 0;
+  width: clamp(160px, 30vw, 360px);
+  translate: 40% -40%;
+  fill: var(--teal);
+}
+
+/* Links, half buiten beeld en iets gedraaid */
+.vorm--driehoek {
+  top: 58%;
+  left: 0;
+  width: clamp(120px, 20vw, 240px);
+  translate: -45% 0;
+  rotate: 18deg;
+  fill: var(--amber);
+}
+
+/* Rechtsonder in de hoek */
+.vorm--kwart {
+  right: 0;
+  bottom: 0;
+  width: clamp(120px, 22vw, 280px);
+  fill: var(--koraal);
 }
 
 .bord {
@@ -99,6 +168,11 @@ ul {
 }
 
 .stuk {
+  /* --dx en --dy: waar je het stuk naartoe gesleept hebt (speelbord.js) */
+  --dx: 0px;
+  --dy: 0px;
+  --draai: rotate(0deg);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -109,25 +183,66 @@ ul {
   border: var(--rand);
   border-radius: var(--hoek);
   box-shadow: var(--schaduw);
+  transform: translate(var(--dx), var(--dy)) var(--draai);
 }
 
 .stuk--teal { --kleur: var(--teal); }
 .stuk--amber { --kleur: var(--amber); }
 .stuk--koraal { --kleur: var(--koraal); }
+.stuk--lila { --kleur: var(--lila); }
 
 /* Scheef: los van online, zodat niet elk stuk dezelfde kant op hangt */
-.stuk {
-  --draai: rotate(0deg);
-  transform: var(--draai);
-}
-
 .stuk--scheef {
   --draai: var(--scheef);
+}
+
+.stuk__kop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .stuk__status {
   font-size: 0.875rem;
   font-weight: 500;
+  text-align: right;
+}
+
+/* Tweede regel onder "Online", bijvoorbeeld het puzzelnummer (speelbord.js) */
+.stuk__extra {
+  display: block;
+  font-weight: 400;
+}
+
+/* ---------- Plaatje per stuk (SVG, met de hand getekend) ---------- */
+.stuk__plaatje {
+  width: 72px;
+  height: 48px;
+  overflow: visible;
+}
+
+.stuk__plaatje * {
+  stroke: var(--inkt);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stuk__plaatje .vul { fill: var(--achtergrond); }
+.stuk__plaatje .inkt { fill: var(--inkt); }
+.stuk__plaatje .geen { fill: none; }
+.stuk__plaatje .streep { stroke-dasharray: 3 5; }
+
+.stuk__plaatje .doek {
+  transform-box: fill-box;
+  transform-origin: left center; /* de vlag zit vast aan de stok */
+}
+
+.stuk__plaatje .staaf,
+.stuk__plaatje .pijl {
+  transform-box: fill-box;
+  transform-origin: bottom;
 }
 
 /* De titel zakt naar onderen; de tekst staat eronder */
@@ -170,7 +285,7 @@ ul {
 /* Indrukken: het stuk schuift naar zijn schaduw toe */
 .stuk--online:hover,
 .stuk--online:focus-within {
-  transform: translate(3px, 3px) var(--draai);
+  transform: translate(calc(var(--dx) + 3px), calc(var(--dy) + 3px)) var(--draai);
   box-shadow: var(--schaduw-ingedrukt);
 }
 
@@ -181,6 +296,156 @@ ul {
   text-underline-offset: 4px;
 }
 
+/* ---------- Oppakken en verschuiven (speelbord.js, alleen met een muis) ---------- */
+.kan-slepen .stuk:not(.stuk--leeg) {
+  cursor: grab;
+}
+
+/* Opgetild: groter, met een lange schaduw, boven de andere stukken.
+   Staat na :hover, zodat dit wint terwijl de muis op het stuk staat. */
+.stuk.stuk--opgetild {
+  z-index: 1000; /* boven elk eerder neergelegd stuk (speelbord.js telt op vanaf 1) */
+  cursor: grabbing;
+  scale: 1.04;
+  transform: translate(var(--dx), var(--dy)) var(--draai);
+  box-shadow: var(--schaduw-opgetild);
+  transition: none; /* het stuk volgt de muis direct */
+}
+
+.stuk--opgetild .stuk__titel {
+  text-decoration: none;
+}
+
+/* Tijdens het slepen geen tekst selecteren */
+.wordt-gesleept {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Leeg vakje: plek voor het volgende project ---------- */
+.stuk--leeg {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.stuk--leeg .stuk__titel {
+  margin-top: 0;
+}
+
+/* ---------- Opruimen ---------- */
+.bord__acties {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.knop {
+  min-height: 44px;
+  padding: 8px 20px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--inkt);
+  background: var(--achtergrond);
+  border: var(--rand);
+  border-radius: var(--hoek);
+  box-shadow: 3px 3px 0 var(--inkt);
+  cursor: pointer;
+  transition:
+    transform var(--duur) ease-out,
+    box-shadow var(--duur) ease-out;
+}
+
+.knop:hover,
+.knop:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--schaduw-ingedrukt);
+}
+
+.knop:focus-visible {
+  outline: 3px solid var(--inkt);
+  outline-offset: 4px;
+}
+
+/* Terugveren naar de eigen plek, één stuk na het andere (--k zet speelbord.js) */
+.stuk.stuk--terug {
+  transition: transform 450ms var(--stuiter) calc(var(--k, 0) * 80ms);
+}
+
+/* ---------- Beweging ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Bij binnenkomst vallen de stukken één voor één op het bord */
+  .bord__stukken > li {
+    animation: vallen 500ms var(--stuiter) backwards; /* backwards: na afloop geen stacking context, anders kan een opgetild stuk niet boven de andere komen */
+    animation-delay: calc(var(--i, 0) * 90ms + 100ms);
+  }
+
+  /* Neerleggen: een korte plof */
+  .stuk--plof {
+    animation: plof 220ms ease-out;
+  }
+
+  /* Plaatjes komen tot leven bij hover of focus */
+  .stuk--online:is(:hover, :focus-within) .pad {
+    animation: lopen 900ms linear;
+  }
+  .stuk--online:is(:hover, :focus-within) .doek {
+    animation: wapperen 700ms ease-in-out;
+  }
+  .stuk--online:is(:hover, :focus-within) .staaf {
+    animation: groeien 450ms var(--stuiter) calc(var(--j, 0) * 60ms) backwards;
+  }
+  .stuk--online:is(:hover, :focus-within) .pijl {
+    animation: hup 400ms ease-out 350ms;
+  }
+}
+
+/* Het pad loopt naar beneden: de streepjes schuiven twee keer op (streep = 3 + 5) */
+@keyframes lopen {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@keyframes wapperen {
+  25% {
+    transform: skewY(-5deg) scaleX(0.96);
+  }
+  60% {
+    transform: skewY(3deg) scaleX(0.98);
+  }
+}
+
+@keyframes groeien {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes hup {
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes vallen {
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes plof {
+  40% {
+    scale: 0.97;
+  }
+}
+
 /* Zonder beweging: alleen de schaduw verandert */
 @media (prefers-reduced-motion: reduce) {
   .stuk--online {
@@ -188,6 +453,17 @@ ul {
   }
   .stuk--online:hover,
   .stuk--online:focus-within {
-    transform: var(--draai);
+    transform: translate(var(--dx), var(--dy)) var(--draai);
+  }
+  .stuk.stuk--opgetild {
+    scale: none;
+  }
+  .stuk.stuk--terug,
+  .knop {
+    transition: none;
+  }
+  .knop:hover,
+  .knop:active {
+    transform: none;
   }
 }

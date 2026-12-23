@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test: score van Teken Nederland</title>
+</head>
+<body>
+  <h1>Test: score van Teken Nederland</h1>
+  <p id="samenvatting">Bezig…</p>
+  <ol id="lijst"></ol>
+  <!-- Zelfde tests als in de console; openen via de server (http://localhost:8040/teken-nederland/tools/test-score.html) -->
+  <script type="module">
+    import { ringenUitPad } from "../lijn.js";
+    import { cirkel, vergelijk } from "../score.js";
+
+    const svg = new DOMParser().parseFromString(await (await fetch("../omtrek.svg")).text(), "image/svg+xml");
+    const pagina = new DOMParser().parseFromString(await (await fetch("../index.html")).text(), "text/html");
+    const pad = (doc, id) => doc.getElementById(id).getAttribute("d");
+    const land = ringenUitPad(pad(svg, "land"));
+
+    // Eén lijn langs allebei de stukken land: heen naar Zeeuws-Vlaanderen en over dezelfde weg terug
+    const [groot, zeeuwsVlaanderen] = land;
+    const echt = [...groot, groot[0], ...zeeuwsVlaanderen, zeeuwsVlaanderen[0], groot[0]];
+    const maak = (f) => echt.map(([x, y]) => f(x, y));
+    const MINIMAAL = 1000;
+
+    const gevallen = [
+      ["de echte omtrek", echt, 0.99, 1],
+      ["kleiner en verschoven", maak((x, y) => [x * 0.3 + 1500, y * 0.3 + 200]), 0.98, 1],
+      ["andersom getekend", [...echt].reverse(), 0.99, 1],
+      ["alleen de grootste ring", groot, 0.88, 0.95],
+      ["cirkel", cirkel().map(([x, y]) => [x * 800, y * 800]), 0.5, 0.65],
+      ["vierkant", [[0, 0], [900, 0], [900, 900], [0, 900]], 0.5, 0.7],
+      ["kwartslag gedraaid", maak((x, y) => [y, -x]), 0.3, 0.75],
+      ["krabbel die zichzelf kruist (een acht)", [[0, 0], [900, 900], [900, 0], [0, 900]], 0.1, 0.7],
+      ["lange dunne strook", [[0, 0], [2700, 0], [2700, 40], [0, 40]], 0, 0.2],
+      ["leeg", [], null],
+      ["twee punten", [[0, 0], [500, 500]], null],
+      ["drie punten op een lijn", [[0, 0], [500, 500], [900, 900]], null],
+      ["drie keer hetzelfde punt", [[5, 5], [5, 5], [5, 5]], null],
+      ["te klein", [[0, 0], [20, 0], [20, 20]], null],
+    ].map(([naam, lijn, min, max]) => {
+      const uitslag = vergelijk(lijn, land, MINIMAAL);
+      const goed = min === null ? uitslag === null : uitslag !== null && uitslag.score >= min && uitslag.score <= max;
+      const kreeg = uitslag ? `${(uitslag.score * 100).toFixed(1)}%` : "geen score";
+      const verwacht = min === null ? "geen score" : `${min * 100}% tot ${max * 100}%`;
+      return { goed, naam, kreeg, verwacht };
+    });
+
+    for (const id of ["land", "wadden", "water"]) {
+      const gelijk = pad(svg, id) === pad(pagina, id);
+      gevallen.push({ goed: gelijk, naam: `${id}: index.html en omtrek.svg`, kreeg: gelijk ? "gelijk" : "verschillend", verwacht: "gelijk" });
+    }
+
+    console.table(gevallen);
+    const aantalGoed = gevallen.filter((g) => g.goed).length;
+    document.querySelector("#samenvatting").textContent = `${aantalGoed} van de ${gevallen.length} goed`;
+    document.querySelector("#lijst").append(...gevallen.map((g) => {
+      const li = document.createElement("li");
+      li.textContent = `${g.goed ? "goed" : "FOUT"} - ${g.naam}: ${g.kreeg} (verwacht ${g.verwacht})`;
+      return li;
+    }));
+  </script>
+</body>
+</html>
